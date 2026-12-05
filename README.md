@@ -58,3 +58,9 @@ Two measurable goals for the prototype
 2. With a mismatched expected genesis, exit 3 after the first RPC request. The report must contain `genesis_mismatch` and leave the finalized block and runtime result unset.
 
 Both goals are covered by the offline tests. The recorded verification uses two runs against the same Test Finney endpoint. The failure run deliberately expects the mainnet genesis.
+
+## Go-to-market strategy
+
+Start with Bittensor subnet teams that maintain release CI and teams integrating Bittensor RPCs into their applications or infrastructure. Invite volunteers to run the existing `node probe.mjs` command with their expected genesis and runtime spec version before a deployment or an endpoint change. Use the read-only check as a CI gate and retain its JSON report with the build artifacts so reviewers can see the finalized block and observed version.
+
+For the pilot, compare the probe with each team's current preflight on the same known-good configuration, deliberate wrong-network case, and runtime-version mismatch. Record which failures each check catches before deployment and the elapsed time to a decision. The prototype has offline test coverage for both mismatches. Team adoption, results in their CI, and any time savings remain to be measured.
