@@ -6,17 +6,28 @@ Bittensor RPC Readiness gives CI one command to check a Bittensor RPC against an
 
 Requires Node.js 22 or later with its built-in WebSocket. No install step.
 
+Start with a read-only check. This verifies the network and reports the runtime version at a finalized block. It works without a version pin.
+
 ```sh
 node probe.mjs
-node probe.mjs --expect-spec 498
-node probe.mjs --endpoint wss://test.finney.opentensor.ai:443 \
-  --expect-genesis 0x8f9cf856bf558a14440e75569c9e58594757048d7b3a84b5d25f6bd978263105 \
-  --expect-spec 498
 ```
 
 The default is official Test Finney and the testnet genesis shown above. Set `--expect-genesis` explicitly when targeting a different network. Finney mainnet genesis is `0x2f0555cc76fc2840a25a6ea3b9637146806f1f44b090c175ffde2a7e5ab36c03`. The probe accepts `wss://` and permits plain `ws://` for `localhost`, `127.0.0.1` and `[::1]`. URL user information and fragments are rejected. The report prints only the endpoint origin, with no path, query, or raw RPC error text.
 
-Use the spec version your CI expects. The examples above use 498 from a December 4, 2026 historical Test Finney observation at block height 8,587,444 (`0x8308b4`) and hash `0xc15e65e73d71904d9206c7b14735151abec03aba9cb034ced769518e293a290f`. When `--expect-spec` is omitted, the probe still requires a valid spec version and reports it without enforcing a particular value.
+## Reproduce the version check
+
+The [demo](./demo-captioned.mp4) shows Test Finney on December 4, 2026, when block 8,587,444 (`0x8308b4`, hash `0xc15e65e73d71904d9206c7b14735151abec03aba9cb034ced769518e293a290f`) reported spec 498. On December 12 the same network reported 502. These two separate runs show how CI caught the change.
+
+| Command | Finalized block | Observed spec | Exit |
+| --- | ---: | ---: | --- |
+| `node probe.mjs --expect-spec 498` | 8,641,979 | 502 | 4 (spec_mismatch) |
+| `node probe.mjs --expect-spec 502` | 8,641,980 | 502 | 0 (pass) |
+
+Each invocation selects a fresh finalized head. If the runtime has changed again, both historical pins may fail. For a deployment, set `EXPECTED_SPEC` to the version your team has tested and approved. Investigate mismatches before changing that value.
+
+```sh
+node probe.mjs --expect-spec "${EXPECTED_SPEC:?Set the approved runtime version}"
+```
 
 ## What CI checks
 
